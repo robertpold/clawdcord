@@ -412,7 +412,7 @@ func state(_ files: [String: FileState], minutes: Set<Int> = []) -> Tracker {
     #expect(lines == ["Opus 5.5", "3 active sessions", "2.1B tokens today", "example.com", "Opus 5.5"])
     let payload = try #require(Presence.payload(snapshot, config, frame: 0))
     #expect(payload.details == "Writing code")
-    #expect(payload.largeImage.hasSuffix("clawd-working-building.gif"))
+    #expect(payload.largeImage.hasSuffix("/assets/building.gif"))
     let activity = Presence.activityJSON(payload)
     let text = String(decoding: Fixture.json(activity), as: UTF8.self)
     #expect(!text.contains("Developer"))

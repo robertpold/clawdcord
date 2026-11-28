@@ -13,16 +13,16 @@
   ],
   "buttons": [],
   "statuses": {
-    "code": { "text": "Writing code", "image": "https://cdn.qualit.ly/clawd-working-building.gif" },
-    "run": { "text": "Running commands", "image": "https://cdn.qualit.ly/clawd-working-building.gif" },
-    "work": { "text": "Working", "image": "https://cdn.qualit.ly/clawd-working-building.gif" },
-    "read": { "text": "Reading code", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
-    "web": { "text": "Searching the web", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
-    "browser": { "text": "Using the browser", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
-    "agents": { "text": "Directing agents", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
-    "think": { "text": "Thinking", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
-    "wait": { "text": "Waiting for a reply", "image": "https://cdn.qualit.ly/clawd-notification.gif" },
-    "idle": { "text": "Idle", "image": "https://cdn.qualit.ly/clawd-sleeping.gif" }
+    "code": { "text": "Writing code", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/building.gif" },
+    "run": { "text": "Running commands", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/building.gif" },
+    "work": { "text": "Working", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/building.gif" },
+    "read": { "text": "Reading code", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/typing.gif" },
+    "web": { "text": "Searching the web", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/typing.gif" },
+    "browser": { "text": "Using the browser", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/typing.gif" },
+    "agents": { "text": "Directing agents", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/typing.gif" },
+    "think": { "text": "Thinking", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/typing.gif" },
+    "wait": { "text": "Waiting for a reply", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/waiting.gif" },
+    "idle": { "text": "Idle", "image": "https://raw.githubusercontent.com/robertpold/clawdcord/main/assets/sleeping.gif" }
   },
   "tools": {
     "Edit": "code",
