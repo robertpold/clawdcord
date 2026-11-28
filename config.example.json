@@ -1,0 +1,59 @@
+{
+  "clientId": "YOUR_DISCORD_APPLICATION_ID",
+  "rotateSeconds": 6,
+  "activeMinutes": 10,
+  "streakGapMinutes": 20,
+  "hideAfterMinutes": 30,
+  "claudeBundleId": "com.anthropic.claudefordesktop",
+  "projectsDir": "~/.claude/projects",
+  "stateDir": "~/Library/Application Support/clawdcord",
+  "sites": [
+    { "path": "~/Developer/my-site", "label": "example.com", "url": "https://example.com" },
+    { "path": "~/Developer/my-shop", "label": "shop.example.com", "url": "https://shop.example.com" }
+  ],
+  "buttons": [],
+  "statuses": {
+    "code": { "text": "Writing code", "image": "https://cdn.qualit.ly/clawd-working-building.gif" },
+    "run": { "text": "Running commands", "image": "https://cdn.qualit.ly/clawd-working-building.gif" },
+    "work": { "text": "Working", "image": "https://cdn.qualit.ly/clawd-working-building.gif" },
+    "read": { "text": "Reading code", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
+    "web": { "text": "Searching the web", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
+    "browser": { "text": "Using the browser", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
+    "agents": { "text": "Directing agents", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
+    "think": { "text": "Thinking", "image": "https://cdn.qualit.ly/clawd-working-typing.gif" },
+    "wait": { "text": "Waiting for a reply", "image": "https://cdn.qualit.ly/clawd-notification.gif" },
+    "idle": { "text": "Idle", "image": "https://cdn.qualit.ly/clawd-sleeping.gif" }
+  },
+  "tools": {
+    "Edit": "code",
+    "Write": "code",
+    "MultiEdit": "code",
+    "NotebookEdit": "code",
+    "Read": "read",
+    "Grep": "read",
+    "Glob": "read",
+    "LS": "read",
+    "Bash": "run",
+    "BashOutput": "run",
+    "KillShell": "run",
+    "Monitor": "run",
+    "WebSearch": "web",
+    "WebFetch": "web",
+    "Agent": "agents",
+    "Task": "agents",
+    "Workflow": "agents",
+    "SendMessage": "agents",
+    "mcp__Claude_Browser__*": "browser",
+    "mcp__claude-in-chrome__*": "browser"
+  },
+  "defaultTool": "work",
+  "texts": {
+    "title": "Claude Code",
+    "language": "en",
+    "sessions": { "one": "{n} active session", "many": "{n} active sessions" },
+    "tokens": { "one": "{n} token today", "many": "{n} tokens today" },
+    "thousand": "{n}K",
+    "million": "{n}M",
+    "billion": "{n}B"
+  }
+}
