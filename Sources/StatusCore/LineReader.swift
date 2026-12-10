@@ -1,36 +1,48 @@
 import Foundation
 
 public enum LineReader {
-    public static let chunkSize = 4 << 20
+    public static let chunkSize = 256 << 10
+    static let minimumCapacity = 4 << 10
     static let newline: Int32 = 0x0A
 
     public static func read(path: String, from offset: UInt64, line handler: (UnsafeRawBufferPointer) -> Void) -> UInt64? {
-        guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
-        defer { try? handle.close() }
-        guard let size = try? handle.seekToEnd() else { return nil }
+        let fd = open(path, O_RDONLY | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        var info = stat()
+        guard fstat(fd, &info) == 0 else { return nil }
+        let size = UInt64(max(info.st_size, 0))
         let start = offset > size ? 0 : offset
-        guard (try? handle.seek(toOffset: start)) != nil else { return nil }
-        var pending = Data()
+        let remaining = size - start
+        var capacity = Int(min(UInt64(chunkSize), max(remaining, UInt64(minimumCapacity))))
+        var buffer = UnsafeMutableRawPointer.allocate(byteCount: capacity, alignment: 1)
+        defer { buffer.deallocate() }
+        var filled = 0
         var consumed = start
-        var more = true
-        while more {
-            more = autoreleasepool { () -> Bool in
-                guard let chunk = try? handle.read(upToCount: chunkSize), !chunk.isEmpty else { return false }
-                pending.append(chunk)
-                let used = pending.withUnsafeBytes { buffer -> Int in
-                    guard let base = buffer.baseAddress else { return 0 }
-                    var position = 0
-                    while position < buffer.count, let hit = memchr(base + position, newline, buffer.count - position) {
-                        let end = base.distance(to: UnsafeRawPointer(hit))
-                        if end > position { handler(UnsafeRawBufferPointer(rebasing: buffer[position..<end])) }
-                        position = end + 1
-                    }
-                    return position
-                }
-                consumed += UInt64(used)
-                pending.removeSubrange(pending.startIndex..<(pending.startIndex + used))
-                return true
+        var position = off_t(start)
+        while true {
+            if filled == capacity {
+                let grown = UnsafeMutableRawPointer.allocate(byteCount: capacity * 2, alignment: 1)
+                grown.copyMemory(from: buffer, byteCount: filled)
+                buffer.deallocate()
+                buffer = grown
+                capacity *= 2
             }
+            let count = pread(fd, buffer + filled, capacity - filled, position)
+            if count < 0, errno == EINTR { continue }
+            guard count > 0 else { break }
+            position += off_t(count)
+            filled += count
+            var lineStart = 0
+            while lineStart < filled, let hit = memchr(buffer + lineStart, newline, filled - lineStart) {
+                let end = buffer.distance(to: hit)
+                if end > lineStart { handler(UnsafeRawBufferPointer(start: buffer + lineStart, count: end - lineStart)) }
+                lineStart = end + 1
+            }
+            guard lineStart > 0 else { continue }
+            consumed += UInt64(lineStart)
+            filled -= lineStart
+            if filled > 0 { memmove(buffer, buffer + lineStart, filled) }
         }
         return consumed
     }

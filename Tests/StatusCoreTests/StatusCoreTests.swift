@@ -161,6 +161,22 @@ enum Fixture {
     #expect(LineReader.read(path: "/nonexistent/x.jsonl", from: 0) { _ in } == nil)
 }
 
+@Test func test_lineReader_lineLongerThanChunk_readWhole() {
+    let long = Data(repeating: UInt8(ascii: "x"), count: LineReader.chunkSize * 2 + 10)
+    let path = Fixture.tempFile([long, Data("b".utf8), Data("c".utf8)], trailingNewline: false)
+    var lengths: [Int] = []
+    let consumed = LineReader.read(path: path, from: 0) { lengths.append($0.count) }
+    #expect(lengths == [long.count, 1])
+    #expect(consumed == UInt64(long.count + 3))
+}
+
+@Test func test_lineReader_emptyFile_offsetZero() {
+    let path = Fixture.tempFile([], trailingNewline: false)
+    var calls = 0
+    #expect(LineReader.read(path: path, from: 0) { _ in calls += 1 } == 0)
+    #expect(calls == 0)
+}
+
 @Test func test_process_sameMessageInTwoLines_countsTokensOnce() {
     let path = Fixture.tempFile([
         Fixture.assistant(id: "m1", at: "2026-11-26T11:00:00.000Z", blocks: [["type": "thinking"]], stop: "tool_use"),

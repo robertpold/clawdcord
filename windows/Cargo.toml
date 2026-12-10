@@ -1,0 +1,48 @@
+[package]
+name = "clawdcord"
+version = "2.0.0"
+edition = "2021"
+description = "Shows what Claude is doing in your Discord status"
+license = "MIT"
+repository = "https://github.com/robertpold/clawdcord"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "clawdcord"
+path = "src/main.rs"
+
+[[bin]]
+name = "clawdcordw"
+path = "src/daemon_main.rs"
+
+[dependencies]
+memchr = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dependencies.windows-sys]
+version = "0.59"
+features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Console",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_IO",
+  "Win32_System_Pipes",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_System_Time",
+]
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+panic = "abort"
+strip = true

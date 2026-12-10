@@ -59,15 +59,17 @@ public struct Config: Decodable {
     static let buttonLabelLengths = 1...32
     static let buttonURLLengths = 1...512
     static let buttonSchemes: Set<String> = ["http", "https"]
+    public static let defaultClaudeBundleId = "com.anthropic.claudefordesktop"
+    public static let defaultStateDir = "~/Library/Application Support/clawdcord"
 
     public let clientId: String
     public let rotateSeconds: Double
     public let activeMinutes: Double
     public let streakGapMinutes: Double
     public let hideAfterMinutes: Double
-    public let claudeBundleId: String
+    public let claudeBundleId: String?
     public let projectsDir: String
-    public let stateDir: String
+    public let stateDir: String?
     public let sites: [Site]
     public let buttons: [Link]?
     public let statuses: [String: StatusStyle]

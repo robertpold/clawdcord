@@ -97,7 +97,7 @@ public enum Transcript {
 
     public static func parse(_ bytes: UnsafeRawBufferPointer) -> LineEvent? {
         guard let base = bytes.baseAddress, contains(bytes, assistantMarker) || contains(bytes, userMarker) else { return nil }
-        return parse(Data(bytes: base, count: bytes.count))
+        return parse(Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: base), count: bytes.count, deallocator: .none))
     }
 
     public static func parse(_ data: Data) -> LineEvent? {

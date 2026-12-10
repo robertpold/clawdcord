@@ -18,6 +18,7 @@ public enum Presence {
     static let nextUnitAt = 1000.0
     static let shortFractionDigits = 1
     static let millisecondsPerSecond = 1000.0
+    static var formatters: [TextLanguage: NumberFormatter] = [:]
 
     public static func plural(_ count: Int, _ forms: PluralText, _ language: TextLanguage) -> String {
         form(count, forms, language).replacingOccurrences(of: numberPlaceholder, with: String(count))
@@ -47,13 +48,19 @@ public enum Presence {
             index -= 1
             value = shortValue(Double(count) / units[index].scale)
         }
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: texts.language.rawValue)
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = shortFractionDigits
-        let number = formatter.string(from: NSNumber(value: value)) ?? String(value)
+        let number = formatter(for: texts.language).string(from: NSNumber(value: value)) ?? String(value)
         let short = units[index].format.replacingOccurrences(of: numberPlaceholder, with: number)
         return texts.tokens.many.replacingOccurrences(of: numberPlaceholder, with: short)
+    }
+
+    static func formatter(for language: TextLanguage) -> NumberFormatter {
+        if let cached = formatters[language] { return cached }
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: language.rawValue)
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = shortFractionDigits
+        formatters[language] = formatter
+        return formatter
     }
 
     static func shortValue(_ value: Double) -> Double {

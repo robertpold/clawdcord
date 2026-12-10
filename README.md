@@ -13,7 +13,11 @@
   </picture>
 </p>
 
-clawdcord is a small background app for macOS. It watches the session logs Claude keeps on your Mac and updates your Discord card every time Claude switches from reading to writing code, running commands or waiting for you. It works with the Claude app for Mac and with Claude Code in the terminal, and it has no dependencies beyond Swift.
+<p align="center"><a href="https://github.com/robertpold/clawdcord/releases/latest"><b>Download for Windows</b></a> · <a href="#macos">Install on macOS</a></p>
+
+clawdcord is a small background app for Windows and macOS. It watches the session logs Claude keeps on your computer and updates your Discord card every time Claude switches from reading to writing code, running commands or waiting for you. It works with the Claude desktop app and with Claude Code in the terminal.
+
+It stays out of the way: about 1 MB of memory on Windows and 8 MB on a Mac, and no work at all while Discord is closed.
 
 ## Statuses
 
@@ -38,18 +42,30 @@ The second line changes every 6 seconds between the model, the number of active 
 
 ## Install
 
-You need macOS 14 or later, Swift 6 and the Discord desktop app.
+First create an application in the [Discord Developer Portal](https://discord.com/developers/applications) and copy its Application ID. The name doesn't matter. If Discord already shows Claude as a game, remove it in Settings > Registered Games.
 
-1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications) and copy its Application ID. The name doesn't matter.
-2. Run the installer with that ID:
+### Windows
 
-   ```sh
-   git clone https://github.com/robertpold/clawdcord.git
-   cd clawdcord
-   ./install.sh <application-id>
+You need Windows 10 or 11 and the Discord desktop app.
+
+1. Download `clawdcord-windows-x64.zip` from the [latest release](https://github.com/robertpold/clawdcord/releases/latest) and unzip it.
+2. Open `clawdcord.exe` and paste your Application ID. Or run it from a terminal in that folder:
+
+   ```bat
+   clawdcord.exe install <application-id>
    ```
 
-3. If Discord already shows Claude as a game, remove it in Settings > Registered Games.
+The app moves to `%LOCALAPPDATA%\clawdcord`, starts with Windows and runs quietly in the background. If Windows warns about an unknown publisher, click More info, then Run anyway. Run `clawdcord.exe status` from either folder to see whether it runs and what it did last.
+
+### macOS
+
+You need macOS 14 or later, Swift 6 and the Discord desktop app.
+
+```sh
+git clone https://github.com/robertpold/clawdcord.git
+cd clawdcord
+./install.sh <application-id>
+```
 
 The installer builds the app, sets it to run whenever Discord is open and prints where the log is.
 
@@ -67,7 +83,7 @@ Links in `buttons` show up all the time. Discord allows two buttons per card and
 
 ## Configure
 
-Everything lives in `config.json` next to the installer. `statuses` sets the text and picture for each state, `tools` decides which state a tool counts as, and `texts` holds the title and the wording of the second line, so you can translate the card.
+Everything lives in `config.json`: next to the installer on a Mac, in `%LOCALAPPDATA%\clawdcord` on Windows. `statuses` sets the text and picture for each state, `tools` decides which state a tool counts as, and `texts` holds the title and the wording of the second line, so you can translate the card.
 
 ```json
 "statuses": {
@@ -79,13 +95,21 @@ Everything lives in `config.json` next to the installer. `statuses` sets the tex
 }
 ```
 
-Pictures must be public URLs because Discord loads them itself. Run `./install.sh` again to apply changes.
+Pictures must be public URLs because Discord loads them itself. To apply changes, run `./install.sh` again on a Mac, or `clawdcord.exe stop` and then `clawdcord.exe start` on Windows.
 
 ## Privacy
 
-clawdcord reads Claude's logs on your Mac and talks only to the Discord app. Discord gets the status text, the model name, the counts and your site links. Paths, code and messages stay on your Mac.
+clawdcord reads Claude's logs on your computer and talks only to the Discord app. Discord gets the status text, the model name, the counts and your site links. Paths, code and messages stay on your computer.
 
 ## Uninstall
+
+On Windows:
+
+```bat
+%LOCALAPPDATA%\clawdcord\clawdcord.exe remove
+```
+
+On a Mac:
 
 ```sh
 ./install.sh remove

@@ -4,11 +4,12 @@ import StatusCore
 let debugEnabled = ProcessInfo.processInfo.environment["CLAWDCORD_DEBUG"] != nil
 let socketsFlag = "--discord-sockets"
 var lastReport = ""
+let reportStamp = ISO8601DateFormatter()
 
 func report(_ message: String) {
     guard message != lastReport else { return }
     lastReport = message
-    let stamp = ISO8601DateFormatter().string(from: Date())
+    let stamp = reportStamp.string(from: Date())
     FileHandle.standardError.write(Data("\(stamp) \(message)\n".utf8))
 }
 
@@ -25,6 +26,7 @@ final class Daemon {
     let tracker: Tracker
     let discord: DiscordClient
     let projectsDir: String
+    let claudeBundleId: String
     var claudeRunning = false
     var stream: FSEventStreamRef?
     var rotation: DispatchSourceTimer?
@@ -42,6 +44,7 @@ final class Daemon {
         self.tracker = tracker
         self.discord = DiscordClient(clientId: config.clientId, log: report)
         self.projectsDir = URL(fileURLWithPath: Config.expand(config.projectsDir)).resolvingSymlinksInPath().path
+        self.claudeBundleId = config.claudeBundleId ?? Config.defaultClaudeBundleId
     }
 
     func start() {
@@ -56,7 +59,7 @@ final class Daemon {
         paths.forEach { tracker.process(path: $0, now: began) }
         report("caught up \(paths.count) files in \(String(format: "%.1f", Date().timeIntervalSince(began))) s")
         scheduleSave()
-        claudeRunning = NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == config.claudeBundleId }
+        claudeRunning = NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == claudeBundleId }
         observeWorkspace()
         startStream()
         handleSignals()
@@ -100,11 +103,15 @@ final class Daemon {
 
     func filesChanged(_ paths: [String], rescan: Bool) {
         let now = Date()
-        let targets = rescan
-            ? transcriptPaths(since: Calendar.current.startOfDay(for: now)).union(tracker.state.files.keys)
-            : Set(paths.filter { $0.hasSuffix("." + Daemon.transcriptExtension) })
-        guard !targets.isEmpty else { return }
-        targets.forEach { tracker.process(path: $0, now: now) }
+        let processed = autoreleasepool { () -> Bool in
+            let targets = rescan
+                ? transcriptPaths(since: Calendar.current.startOfDay(for: now)).union(tracker.state.files.keys)
+                : Set(paths.filter { $0.hasSuffix("." + Daemon.transcriptExtension) })
+            targets.forEach { tracker.process(path: $0, now: now) }
+            return !targets.isEmpty
+        }
+        guard processed else { return }
+        if rescan { relieveMemory() }
         scheduleSave()
         update(force: false)
     }
@@ -115,7 +122,7 @@ final class Daemon {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
                 guard let self,
                       let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-                      app.bundleIdentifier == self.config.claudeBundleId else { return }
+                      app.bundleIdentifier == self.claudeBundleId else { return }
                 self.claudeRunning = name == NSWorkspace.didLaunchApplicationNotification
                 report("claude app running: \(self.claudeRunning)")
                 self.update(force: false)
@@ -230,6 +237,11 @@ final class Daemon {
         } catch {
             report("save failed: \(error)")
         }
+        relieveMemory()
+    }
+
+    func relieveMemory() {
+        _ = malloc_zone_pressure_relief(nil, 0)
     }
 }
 
@@ -250,8 +262,9 @@ do {
     report("config error: \(error)")
     exit(EX_CONFIG)
 }
-let store = Store(directory: URL(fileURLWithPath: Config.expand(config.stateDir)))
+let store = Store(directory: URL(fileURLWithPath: Config.expand(config.stateDir ?? Config.defaultStateDir)))
 let saved = store.load()
 let daemon = Daemon(config: config, store: store, tracker: Tracker(state: saved.state, seen: saved.seen, now: Date()))
-daemon.start()
+autoreleasepool { daemon.start() }
+daemon.relieveMemory()
 RunLoop.main.run()

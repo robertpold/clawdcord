@@ -4,9 +4,7 @@
   "activeMinutes": 10,
   "streakGapMinutes": 20,
   "hideAfterMinutes": 30,
-  "claudeBundleId": "com.anthropic.claudefordesktop",
   "projectsDir": "~/.claude/projects",
-  "stateDir": "~/Library/Application Support/clawdcord",
   "sites": [
     { "path": "~/Developer/my-site", "label": "example.com", "url": "https://example.com" },
     { "path": "~/Developer/my-shop", "label": "shop.example.com", "url": "https://shop.example.com" }
