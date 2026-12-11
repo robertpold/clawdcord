@@ -55,7 +55,7 @@ You need Windows 10 or 11 and the Discord desktop app.
    clawdcord.exe install <application-id>
    ```
 
-The app moves to `%LOCALAPPDATA%\clawdcord`, starts with Windows and runs quietly in the background. If Windows warns about an unknown publisher, click More info, then Run anyway. Run `clawdcord.exe status` from either folder to see whether it runs and what it did last.
+The app moves to `%LOCALAPPDATA%\clawdcord`, starts with Windows and runs quietly in the background. If Windows warns about an unknown publisher, click More info, then Run anyway. To check the download first, see [Verify a download](#verify-a-download). Run `clawdcord.exe status` from either folder to see whether it runs and what it did last.
 
 ### macOS
 
@@ -97,9 +97,31 @@ Everything lives in `config.json`: next to the installer on a Mac, in `%LOCALAPP
 
 Pictures must be public URLs because Discord loads them itself. To apply changes, run `./install.sh` again on a Mac, or `clawdcord.exe stop` and then `clawdcord.exe start` on Windows.
 
-## Privacy
+## Privacy and security
 
-clawdcord reads Claude's logs on your computer and talks only to the Discord app. Discord gets the status text, the model name, the counts and your site links. Paths, code and messages stay on your computer.
+clawdcord has no network code. It never goes online and talks only to the Discord app on your computer, through the local socket Discord opens for this. Discord gets the status text, the model name, the counts and your site links. Paths, code and messages stay on your computer.
+
+It needs no admin rights and keeps no passwords or tokens. The Application ID in `config.json` is public by design: it only tells Discord which card to show.
+
+| | Windows | macOS |
+| --- | --- | --- |
+| Reads | Claude's session logs in `%USERPROFILE%\.claude\projects` and the process list, to see whether `claude.exe` runs | Claude's session logs in `~/.claude/projects` and whether the Claude app is open |
+| Writes | `%LOCALAPPDATA%\clawdcord`: the two exe files, `config.json`, its log and the `state` folder | the build in the cloned folder, `~/Library/Application Support/clawdcord`, `~/Library/Logs/clawdcord.log` and `~/Library/LaunchAgents/local.clawdcord.plist` |
+| Starts | from the `clawdcord` value in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` | from that launch agent, while Discord is open |
+| Connects to | `\\.\pipe\discord-ipc-0` to `discord-ipc-9` | `discord-ipc-0` to `discord-ipc-9` in your user temp folder |
+
+The Windows app uses four Rust libraries: `serde` and `serde_json` to read JSON, `memchr` to find line breaks and `windows-sys` for the Windows API. The Mac app uses none.
+
+### Verify a download
+
+Since 2.0.1, GitHub Actions builds and tests every Windows release from its tagged commit with [this workflow](.github/workflows/windows.yml). Next to the zip you'll find `SHA256SUMS` and `clawdcord-windows-x64.cdx.json`, a CycloneDX list of every library inside. GitHub also signs a record that ties each file, and each exe in the zip, to that commit.
+
+```sh
+sha256sum -c SHA256SUMS
+gh attestation verify clawdcord-windows-x64.zip --repo robertpold/clawdcord
+```
+
+In PowerShell, `Get-FileHash clawdcord-windows-x64.zip` prints the hash to compare with `SHA256SUMS`. The Mac app builds from source on your computer, so you can read every line it runs.
 
 ## Uninstall
 
@@ -114,6 +136,8 @@ On a Mac:
 ```sh
 ./install.sh remove
 ```
+
+This stops it and removes the launch agent. To leave nothing behind, also delete the cloned folder, `~/Library/Application Support/clawdcord` and `~/Library/Logs/clawdcord.log`.
 
 ## License
 

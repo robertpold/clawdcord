@@ -1,0 +1,84 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "windows/**"
+      - "config.example.json"
+      - "LICENSE"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - "config.example.json"
+      - "LICENSE"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TARGET: x86_64-pc-windows-msvc
+  PACKAGE: clawdcord-windows-x64
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    runs-on: windows-2025
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --target "$TARGET" --no-self-update
+          rustup default stable
+          rustc --version --verbose
+
+      - name: Test
+        run: cargo test --locked --release --target "$TARGET"
+
+      - name: Build
+        run: cargo build --locked --release --target "$TARGET"
+
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: cargo-cyclonedx
+
+      - name: Package
+        run: |
+          mkdir -p out dist
+          cp "target/$TARGET/release/clawdcord.exe" "target/$TARGET/release/clawdcordw.exe" ../LICENSE out/
+          (cd out && 7z a -tzip -mx=9 "../dist/$PACKAGE.zip" clawdcord.exe clawdcordw.exe LICENSE)
+          cargo cyclonedx --format json --spec-version 1.5 --target "$TARGET" --override-filename "$PACKAGE.cdx"
+          mv "$PACKAGE.cdx.json" dist/
+          cd dist
+          for file in "$PACKAGE.zip" "$PACKAGE.cdx.json"; do
+            printf '%s  %s\n' "$(sha256sum "$file" | cut -c1-64)" "$file"
+          done > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        if: github.ref_type == 'tag'
+        with:
+          subject-path: |
+            windows/out/*.exe
+            windows/dist/*
+
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "clawdcord ${GITHUB_REF_NAME#v}" --repo "$GITHUB_REPOSITORY"
